@@ -1,4 +1,4 @@
-"""Redraws the live cards (terminal, activity, languages, stats, UFO) from your real GitHub data."""
+"""Redraws the live cards (terminal, activity, languages, UFO) from your real GitHub data."""
 import datetime as dt, json, math, os, sys, urllib.request
 from html import escape
 from pathlib import Path
@@ -7,7 +7,7 @@ USER = os.environ.get("GH_USER", "Mishal-Eman")
 HERE = Path(__file__).resolve().parent
 QUERY = """query($login:String!){user(login:$login){
 followers{totalCount}
-repositories(first:100,ownerAffiliations:OWNER,privacy:PUBLIC){totalCount nodes{name isFork primaryLanguage{name}}}
+repositories(first:100,ownerAffiliations:OWNER,privacy:PUBLIC){totalCount nodes{name isFork languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}
 contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date weekday contributionCount contributionLevel}}}}}}"""
 LEVELS = ["FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
@@ -44,17 +44,8 @@ def text(x, y, s, fill, size=13, anchor="start", bold=False):
     return f'<text x="{x}" y="{y}" font-family="{MONO}" font-size="{size}" fill="{fill}" text-anchor="{anchor}"{weight}>{escape(str(s))}</text>'
 
 
-def longest_streak(days):
-    best = run = 0
-    for d in days:
-        run = run + 1 if d["contributionCount"] else 0
-        best = max(best, run)
-    return best
-
-
 def terminal(user, mode, t):
     cal = user["contributionsCollection"]["contributionCalendar"]
-    days = [d for w in cal["weeks"] for d in w["contributionDays"]]
     N = 72  # characters per line
 
     def line(y, parts):
@@ -72,13 +63,13 @@ def terminal(user, mode, t):
     lines = [head("mishal@mothership"),
              row("Role", "Developer, UX/UI designer"), row("Studying", "Informatics, UM Surabaya"), row("Building", "CoderTutor"),
              None,
-             row("Languages.Code", "JavaScript, TypeScript, Python"), row("Languages.Real", "English, Urdu, basic Bahasa"),
-             row("Stack", "React, Node.js, Express, MongoDB"), row("Design", "Figma, Canva, user research"), row("Curious", "HCI, AI, EdTech, accessibility"),
+             row("Languages.Code", "Python, TypeScript, JavaScript, C++"), row("Languages.Real", "English, Urdu, basic Bahasa"),
+             row("Web", "React, Node.js, FastAPI, MongoDB"), row("AI.ML", "PyTorch, Transformers, Whisper, InsightFace"), row("Design", "Figma, Canva, user research"), row("Curious", "HCI, AI, EdTech, accessibility"),
              None, head("- Contact"),
              row("Email", "mishaleman.me@gmail.com"), row("Portfolio", "mishaleman.vercel.app"),
              None, head("- GitHub Stats"),
-             row("Public repos", str(user["repositories"]["totalCount"])), row("Followers", str(user["followers"]["totalCount"])),
-             row("Contributions (1 year)", str(cal["totalContributions"])), row("Longest streak", f"{longest_streak(days)} days")]
+             row("Public repos", str(user["repositories"]["totalCount"])),
+             row("Contributions (1 year)", str(cal["totalContributions"]))]
     body = (HERE / f"alien_{mode}.part").read_text()
     body += "".join(line(30 + i * 17, parts) for i, parts in enumerate(lines) if parts)
     return card(840, 372, t, body, f"Mishal Eman: developer and UX/UI designer. {cal['totalContributions']} contributions in the last year.")
@@ -109,40 +100,29 @@ def activity(user, t):
 
 
 def languages(user, t):
-    counts = {}
+    sizes = {}
     for repo in user["repositories"]["nodes"]:
-        lang = repo["primaryLanguage"]
-        if lang and not repo["isFork"] and repo["name"].lower() != USER.lower():  # skip forks and this profile repo
-            counts[lang["name"]] = counts.get(lang["name"], 0) + 1
-    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))
-    if len(ranked) > 5:
-        ranked = ranked[:4] + [("Other", sum(v for _, v in ranked[4:]))]
+        if repo["isFork"] or repo["name"].lower() == USER.lower():  # skip forks and this profile repo
+            continue
+        for edge in repo["languages"]["edges"]:
+            name = edge["node"]["name"]
+            if name not in ("HTML", "CSS", "Shell"):  # count programming languages only
+                sizes[name] = sizes.get(name, 0) + edge["size"]
+    ranked = sorted(sizes.items(), key=lambda kv: -kv[1])[:5]
     total = sum(v for _, v in ranked) or 1
-    body = text(24, 32, "Top languages by repo", t["head"], 15, bold=True)
-    r, circ, off = 54, 2 * math.pi * 54, 0
-    for i, (name, v) in enumerate(ranked):
-        arc = circ * v / total
-        gap = 2 if len(ranked) > 1 else 0
-        body += (f'<circle cx="314" cy="128" r="{r}" fill="none" stroke="{t["series"][i]}" stroke-width="24" '
-                 f'stroke-dasharray="{max(1, arc - gap):.1f} {circ:.1f}" stroke-dashoffset="{-off:.1f}" transform="rotate(-90 314 128)"/>')
-        off += arc
-        y = 70 + i * 26
-        body += f'<rect x="24" y="{y - 10}" width="11" height="11" rx="2" fill="{t["series"][i]}"/>' + text(44, y, name, t["text"]) + text(205, y, v, t["muted"], 13, "end")
-    body += text(314, 133, total, t["text"], 18, "middle", True)
-    return card(414, 216, t, body, "Top languages: " + ", ".join(f"{n} {v} repos" for n, v in ranked))
-
-
-def stats(user, t):
-    cal = user["contributionsCollection"]["contributionCalendar"]
-    days = [d for w in cal["weeks"] for d in w["contributionDays"]]
-    rows = [("Contributions (year)", cal["totalContributions"]), ("Active days", sum(1 for d in days if d["contributionCount"])),
-            ("Longest streak", f"{longest_streak(days)} days"), ("Best day", max((d["contributionCount"] for d in days), default=0)),
-            ("Public repos", user["repositories"]["totalCount"])]
-    body = text(24, 32, "Stats", t["head"], 15, bold=True)
-    for i, (k, v) in enumerate(rows):
-        y = 68 + i * 29
-        body += f'<circle cx="29" cy="{y - 4}" r="4" fill="{t["accent"]}"/>' + text(44, y, k, t["text"]) + text(390, y, v, t["accent"], 14, "end", True)
-    return card(414, 216, t, body, ". ".join(f"{k}: {v}" for k, v in rows))
+    body = text(24, 28, "Languages in my public repos", t["head"], 15, bold=True)
+    body += '<clipPath id="bar"><rect x="24" y="46" width="792" height="14" rx="7"/></clipPath><g clip-path="url(#bar)">'
+    x = 24.0
+    for i, (_, v) in enumerate(ranked):
+        w = 792 * v / total
+        body += f'<rect x="{x:.1f}" y="46" width="{max(2, w - 2):.1f}" height="14" fill="{t["series"][i]}"/>'
+        x += w
+    body += "</g>"
+    shares = [(name, f"{100 * v / total:.0f}%" if v / total >= 0.01 else "<1%") for name, v in ranked]
+    for i, (name, share) in enumerate(shares):
+        x = 24 + i * 165
+        body += f'<circle cx="{x + 5}" cy="84" r="5" fill="{t["series"][i]}"/>' + text(x + 18, 89, f"{name} {share}", t["text"])
+    return card(840, 104, t, body, "Languages: " + ", ".join(f"{n} {p}" for n, p in shares))
 
 
 def abduction(user, mode, t):
@@ -164,6 +144,5 @@ if __name__ == "__main__":
     data = fetch()
     for mode, theme in THEMES.items():
         out = HERE.parent / "assets" / mode
-        for name, svg in [("terminal", terminal(data, mode, theme)), ("activity", activity(data, theme)), ("languages", languages(data, theme)),
-                          ("stats", stats(data, theme)), ("abduction", abduction(data, mode, theme))]:
+        for name, svg in [("terminal", terminal(data, mode, theme)), ("activity", activity(data, theme)), ("languages", languages(data, theme)), ("abduction", abduction(data, mode, theme))]:
             (out / f"{name}.svg").write_text(svg)
