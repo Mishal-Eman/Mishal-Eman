@@ -1,4 +1,4 @@
-"""Redraws the live cards (terminal, activity, languages, UFO) from your real GitHub data."""
+"""Redraws the live cards (terminal, activity, UFO) from your real GitHub data."""
 import datetime as dt, json, math, os, sys, urllib.request
 from html import escape
 from pathlib import Path
@@ -7,7 +7,7 @@ USER = os.environ.get("GH_USER", "Mishal-Eman")
 HERE = Path(__file__).resolve().parent
 QUERY = """query($login:String!){user(login:$login){
 followers{totalCount}
-repositories(first:100,ownerAffiliations:OWNER,privacy:PUBLIC){totalCount nodes{name isFork languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}
+repositories(first:100,ownerAffiliations:OWNER,privacy:PUBLIC){totalCount nodes{name isFork}}
 contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date weekday contributionCount contributionLevel}}}}}}"""
 LEVELS = ["FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
@@ -63,8 +63,8 @@ def terminal(user, mode, t):
     lines = [head("mishal@mothership"),
              row("Role", "Developer, UX/UI designer"), row("Studying", "Informatics, UM Surabaya"), row("Building", "CoderTutor"),
              None,
-             row("Languages.Code", "Python, TypeScript, JavaScript, C++"), row("Languages.Real", "English, Urdu, basic Bahasa"),
-             row("Web", "React, Node.js, FastAPI, MongoDB"), row("AI.ML", "PyTorch, Transformers, Whisper, InsightFace"), row("Design", "Figma, Canva, user research"), row("Curious", "HCI, AI, EdTech, accessibility"),
+             row("Languages.Code", "JavaScript, TypeScript, Python"), row("Languages.Real", "English, Urdu, basic Bahasa"),
+             row("Stack", "React, Node.js, Express, MongoDB"), row("AI", "Pyodide, Mermaid.js, Azure AI"), row("Design", "Figma, Canva, user research"), row("Curious", "HCI, AI, EdTech, accessibility"),
              None, head("- Contact"),
              row("Email", "mishaleman.me@gmail.com"), row("Portfolio", "mishaleman.vercel.app"),
              None, head("- GitHub Stats"),
@@ -99,32 +99,6 @@ def activity(user, t):
     return card(840, 224, t, body, f"Weekly contributions, {cal['totalContributions']} in the last year")
 
 
-def languages(user, t):
-    sizes = {}
-    for repo in user["repositories"]["nodes"]:
-        if repo["isFork"] or repo["name"].lower() == USER.lower():  # skip forks and this profile repo
-            continue
-        for edge in repo["languages"]["edges"]:
-            name = edge["node"]["name"]
-            if name not in ("HTML", "CSS", "Shell"):  # count programming languages only
-                sizes[name] = sizes.get(name, 0) + edge["size"]
-    ranked = sorted(sizes.items(), key=lambda kv: -kv[1])[:5]
-    total = sum(v for _, v in ranked) or 1
-    body = text(24, 28, "Languages in my public repos", t["head"], 15, bold=True)
-    body += '<clipPath id="bar"><rect x="24" y="46" width="792" height="14" rx="7"/></clipPath><g clip-path="url(#bar)">'
-    x = 24.0
-    for i, (_, v) in enumerate(ranked):
-        w = 792 * v / total
-        body += f'<rect x="{x:.1f}" y="46" width="{max(2, w - 2):.1f}" height="14" fill="{t["series"][i]}"/>'
-        x += w
-    body += "</g>"
-    shares = [(name, f"{100 * v / total:.0f}%" if v / total >= 0.01 else "<1%") for name, v in ranked]
-    for i, (name, share) in enumerate(shares):
-        x = 24 + i * 165
-        body += f'<circle cx="{x + 5}" cy="84" r="5" fill="{t["series"][i]}"/>' + text(x + 18, 89, f"{name} {share}", t["text"])
-    return card(840, 104, t, body, "Languages: " + ", ".join(f"{n} {p}" for n, p in shares))
-
-
 def abduction(user, mode, t):
     cal = user["contributionsCollection"]["contributionCalendar"]
     fill = dict(zip(LEVELS, t["cells"]))
@@ -144,5 +118,5 @@ if __name__ == "__main__":
     data = fetch()
     for mode, theme in THEMES.items():
         out = HERE.parent / "assets" / mode
-        for name, svg in [("terminal", terminal(data, mode, theme)), ("activity", activity(data, theme)), ("languages", languages(data, theme)), ("abduction", abduction(data, mode, theme))]:
+        for name, svg in [("terminal", terminal(data, mode, theme)), ("activity", activity(data, theme)), ("abduction", abduction(data, mode, theme))]:
             (out / f"{name}.svg").write_text(svg)

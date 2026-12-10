@@ -24,21 +24,22 @@
 
 ## Tech stack
 
-<p align="center"><b>Languages</b><br><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=py,ts,js,cpp,html,css&theme=dark"><img src="https://skillicons.dev/icons?i=py,ts,js,cpp,html,css&theme=light" height="42" alt="Python, TypeScript, JavaScript, C++, HTML, CSS"></picture></p>
+<p align="center"><b>Frontend</b><br><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=react,js,ts,html,css,tailwind&theme=dark"><img src="https://skillicons.dev/icons?i=react,js,ts,html,css,tailwind&theme=light" height="42" alt="React.js, JavaScript, TypeScript, HTML, CSS, Tailwind CSS"></picture></p>
 
-<p align="center"><b>Frontend</b><br><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=react,vite,tailwind,electron&theme=dark"><img src="https://skillicons.dev/icons?i=react,vite,tailwind,electron&theme=light" height="42" alt="React, Vite, Tailwind CSS, Electron"></picture></p>
+<p align="center"><b>Backend</b><br><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=nodejs,express,mongodb,py&theme=dark"><img src="https://skillicons.dev/icons?i=nodejs,express,mongodb,py&theme=light" height="42" alt="Node.js, Express, MongoDB, Python"></picture><br><sub>REST APIs</sub></p>
 
-<p align="center"><b>Backend and data</b><br><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=nodejs,express,fastapi,mongodb,sqlite,supabase&theme=dark"><img src="https://skillicons.dev/icons?i=nodejs,express,fastapi,mongodb,sqlite,supabase&theme=light" height="42" alt="Node.js, Express, FastAPI, MongoDB, SQLite, Supabase"></picture><br><sub>REST APIs · WebSockets</sub></p>
+<p align="center"><b>Interactive, WASM and AI</b><br><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=azure&theme=dark"><img src="https://skillicons.dev/icons?i=azure&theme=light" height="42" alt="Azure AI"></picture><br><sub>Pyodide (Python WASM) · Mermaid.js · Azure AI · Runtime tracing</sub></p>
 
-<p align="center"><b>AI and machine learning</b><br><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=pytorch,sklearn,azure&theme=dark"><img src="https://skillicons.dev/icons?i=pytorch,sklearn,azure&theme=light" height="42" alt="PyTorch, scikit-learn, Azure"></picture><br><sub>Azure OpenAI · Hugging Face Transformers · Whisper · InsightFace · LoRA fine-tuning · Stable Diffusion · Pyodide</sub></p>
+<p align="center"><b>Design tools</b><br><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=figma&theme=dark"><img src="https://skillicons.dev/icons?i=figma&theme=light" height="42" alt="Figma"></picture><br><sub>Figma · Canva · Design systems · Component tokens</sub></p>
 
-<p align="center"><b>Design and research</b><br><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=figma&theme=dark"><img src="https://skillicons.dev/icons?i=figma&theme=light" height="42" alt="Figma"></picture><br><sub>Canva · User research · Prototyping · Design systems · Accessibility · Mermaid.js diagrams</sub></p>
+<p align="center"><b>Research</b><br><sub>Field interviews · User flows · Usability audits · Accessibility</sub></p>
+
+<p align="center"><b>Prototyping</b><br><sub>Interactive prototyping · Multimodal (voice, OCR, text) · Information architecture · Interaction models</sub></p>
 
 ## GitHub analytics
 
 <p align="center">
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/activity.svg"><img src="assets/light/activity.svg" width="100%" alt="My weekly contributions over the last year"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/languages.svg"><img src="assets/light/languages.svg" width="100%" alt="Languages in my public repos"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/abduction.svg"><img src="assets/light/abduction.svg" width="100%" alt="My alien beaming up my real contributions"></picture>
 </p>
 
