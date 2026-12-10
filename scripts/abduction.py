@@ -6,8 +6,11 @@ USER = os.environ.get("GH_USER", "Mishal-Eman")
 HERE = Path(__file__).resolve().parent
 QUERY = """query($login:String!){user(login:$login){contributionsCollection{
 contributionCalendar{totalContributions weeks{contributionDays{contributionLevel weekday}}}}}}"""
-FILL = {"FIRST_QUARTILE": "#9a7440", "SECOND_QUARTILE": "#c29a58",
-        "THIRD_QUARTILE": "#d9b371", "FOURTH_QUARTILE": "#f6dfae"}
+LEVELS = ["FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
+THEMES = {  # empty square colour, then the four contribution colours
+    "dark": ("#1d2740", ["#7a4a68", "#b86c92", "#f2a8cd", "#ffd9ec"]),
+    "light": ("#ecdfd3", ["#f2b8d4", "#e07fae", "#c24b86", "#8c2358"]),
+}
 
 
 def fetch():
@@ -25,18 +28,22 @@ def fetch():
     return body["data"]["user"]["contributionsCollection"]["contributionCalendar"]
 
 
-def draw(cal):
+def draw(cal, mode):
+    empty, shades = THEMES[mode]
+    fill = dict(zip(LEVELS, shades))
     cells = []
     for w, week in enumerate(cal["weeks"]):
         for day in week["contributionDays"]:
-            pos = f'x="{76 + w * 13}" y="{156 + day["weekday"] * 13}" width="10" height="10" rx="2"'
-            cells.append(f'<rect {pos} fill="#243a5c"/>')
+            pos = f'x="{76 + w * 13}" y="{136 + day["weekday"] * 13}" width="10" height="10" rx="2"'
+            cells.append(f'<rect {pos} fill="{empty}"/>')
             level = day["contributionLevel"]
-            if level in FILL:  # only real contributions get beamed up
-                cells.append(f'<rect {pos} fill="{FILL[level]}" class="c" style="animation-delay:{w * 0.15:.2f}s"/>')
-    template = (HERE / "abduction_template.svg").read_text()
+            if level in fill:  # only real contributions get beamed up
+                cells.append(f'<rect {pos} fill="{fill[level]}" class="c" style="animation-delay:{w * 0.15:.2f}s"/>')
+    template = (HERE / f"abduction_{mode}.svg").read_text()
     return template.replace("{{SQUARES}}", "".join(cells)).replace("{{COUNT}}", str(cal["totalContributions"]))
 
 
 if __name__ == "__main__":
-    (HERE.parent / "assets" / "abduction.svg").write_text(draw(fetch()))
+    calendar = fetch()
+    for mode in THEMES:
+        (HERE.parent / "assets" / mode / "abduction.svg").write_text(draw(calendar, mode))
