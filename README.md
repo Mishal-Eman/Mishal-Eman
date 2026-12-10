@@ -24,9 +24,9 @@
 
 ## Tech stack
 
-<p align="center"><b>Frontend</b><br><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=react,js,ts,html,css,tailwind&theme=dark"><img src="https://skillicons.dev/icons?i=react,js,ts,html,css,tailwind&theme=light" height="42" alt="React.js, JavaScript, TypeScript, HTML, CSS, Tailwind CSS"></picture></p>
+<p align="center"><b>Frontend</b><br><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=react%2Cjs%2Cts%2Chtml%2Ccss%2Ctailwind&theme=dark"><img src="https://skillicons.dev/icons?i=react%2Cjs%2Cts%2Chtml%2Ccss%2Ctailwind&theme=light" height="42" alt="React.js, JavaScript, TypeScript, HTML, CSS, Tailwind CSS"></picture></p>
 
-<p align="center"><b>Backend</b><br><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=nodejs,express,mongodb,py&theme=dark"><img src="https://skillicons.dev/icons?i=nodejs,express,mongodb,py&theme=light" height="42" alt="Node.js, Express, MongoDB, Python"></picture><br><sub>REST APIs</sub></p>
+<p align="center"><b>Backend</b><br><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=nodejs%2Cexpress%2Cmongodb%2Cpy&theme=dark"><img src="https://skillicons.dev/icons?i=nodejs%2Cexpress%2Cmongodb%2Cpy&theme=light" height="42" alt="Node.js, Express, MongoDB, Python"></picture><br><sub>REST APIs</sub></p>
 
 <p align="center"><b>Interactive, WASM and AI</b><br><br><picture><source media="(prefers-color-scheme: dark)" srcset="https://skillicons.dev/icons?i=azure&theme=dark"><img src="https://skillicons.dev/icons?i=azure&theme=light" height="42" alt="Azure AI"></picture><br><sub>Pyodide (Python WASM) · Mermaid.js · Azure AI · Runtime tracing</sub></p>
 
